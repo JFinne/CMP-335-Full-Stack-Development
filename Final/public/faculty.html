@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!--
+  faculty.html - The Faculty page
+  ------------------------------------------------------------------
+  Layout (on a wide screen; on a phone the cards stack):
+    left   - the Add/Edit form (POST and PUT)
+    right  - "Find by ID" box (GET one) and the faculty table (GET all),
+             where every row has Schedule, Edit and Delete buttons
+    hidden - a confirmation pop-up (Bootstrap "modal") shown before DELETE
+
+  This file only describes WHAT is on the page. All the behavior lives in
+  js/faculty.js, which finds these elements by their id="..." values.
+  js/api.js is loaded first because faculty.js uses its helpers.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registrar | Faculty</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-body-tertiary">
+
+  <nav class="navbar navbar-expand-md navbar-dark bg-primary">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="index.html">Registrar</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+              aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="students.html">Students</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="faculty.html">Faculty</a></li>
+          <li class="nav-item"><a class="nav-link" href="courses.html">Courses</a></li>
+          <li class="nav-item"><a class="nav-link" href="enrollments.html">Enrollments</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1 class="h3 mb-3">Faculty</h1>
+
+    <!-- api.js puts success and error messages here. -->
+    <div id="alertArea"></div>
+
+    <div class="row g-4">
+
+      <!-- ===== Add / Edit form (POST and PUT) ===== -->
+      <div class="col-lg-4">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h2 class="h5 card-title" id="formTitle">Add a faculty member</h2>
+
+            <!-- novalidate turns off the browser's own pop-up messages so
+                 faculty.js can show Bootstrap-styled ones instead. -->
+            <form id="facultyForm" novalidate>
+              <div class="mb-3">
+                <label for="firstName" class="form-label">First name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="firstName" maxlength="255" autocomplete="off">
+                <div class="invalid-feedback"></div>
+              </div>
+              <div class="mb-3">
+                <label for="lastName" class="form-label">Last name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="lastName" maxlength="255" autocomplete="off">
+                <div class="invalid-feedback"></div>
+              </div>
+              <div class="mb-3">
+                <label for="facultyEmail" class="form-label">Email <span class="text-body-secondary small">(optional)</span></label>
+                <input type="email" class="form-control" id="facultyEmail" maxlength="255" autocomplete="off">
+                <div class="invalid-feedback"></div>
+              </div>
+              <p class="small text-body-secondary"><span class="text-danger">*</span> Required</p>
+
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary" id="saveButton">Add faculty member</button>
+                <!-- "d-none" hides Cancel until we're editing. -->
+                <button type="button" class="btn btn-outline-secondary d-none" id="cancelButton">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Find by ID + table of faculty (GET) ===== -->
+      <div class="col-lg-8">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <form id="findForm" class="mb-3" novalidate>
+              <label for="findId" class="form-label">Find a faculty member by ID</label>
+              <!-- has-validation lets the error message sit inside the input-group. -->
+              <div class="input-group has-validation">
+                <input type="text" inputmode="numeric" class="form-control" id="findId" placeholder="e.g. 3" autocomplete="off">
+                <button type="submit" class="btn btn-outline-primary">Find</button>
+                <button type="button" class="btn btn-outline-secondary d-none" id="showAllButton">Show all</button>
+                <div class="invalid-feedback"></div>
+              </div>
+            </form>
+
+            <h2 class="h6 text-body-secondary" id="tableTitle">All faculty</h2>
+            <!-- table-responsive adds a sideways scrollbar on small screens
+                 instead of squashing the columns. -->
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="text-nowrap">
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Last name</th>
+                    <th scope="col">First name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                  </tr>
+                </thead>
+                <!-- faculty.js fills this in. -->
+                <tbody id="facultyTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== Delete confirmation pop-up (Bootstrap modal) =====
+       Hidden until faculty.js calls deleteModal.show(). -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="deleteModalTitle">Delete faculty member?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="deleteModalText"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteButton">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="js/api.js"></script>
+  <script src="js/faculty.js"></script>
+</body>
+</html>

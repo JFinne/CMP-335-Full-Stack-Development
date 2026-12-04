@@ -1,0 +1,32 @@
+/*
+ * styles.css - Small additions on top of Bootstrap
+ * ------------------------------------------------------------------
+ * Bootstrap does almost all of the styling through its classes in the
+ * HTML (card, table, btn, etc.). This file only holds the few tweaks
+ * Bootstrap doesn't have a class for.
+ */
+
+/* Keep the Edit/Delete buttons on one line, with a little gap between them. */
+.actions {
+  white-space: nowrap;
+  display: flex;
+  gap: 0.375rem;
+}
+
+/* Leaves space under the navbar and at the bottom of the page. */
+main {
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
+}
+
+/* The big numbers on the home page cards. */
+.stat-number {
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Lightly highlights the row currently loaded into the edit form. */
+tr.editing > td {
+  background-color: var(--bs-primary-bg-subtle);
+}
